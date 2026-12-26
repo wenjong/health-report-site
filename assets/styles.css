@@ -171,6 +171,54 @@ td.num,
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Profile Switcher (Justin / Rosita) */
+.profile-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.profile-btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-btn:hover {
+  color: var(--primary);
+}
+
+.profile-btn.is-active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.profile-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+body.print-expanded .tab-panel.is-profile-hidden,
+.tab-panel.is-profile-hidden,
+.tab-btn.is-profile-hidden {
+  display: none !important;
 }
 
 /* Buttons */
@@ -2006,12 +2054,12 @@ body.is-locked .main-content {
   .header-inner {
     padding: 8px 12px;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .header-title-group {
     gap: 8px;
-    flex: 1;
+    flex: 1 1 180px;
     min-width: 0;
   }
 
@@ -2048,7 +2096,22 @@ body.is-locked .main-content {
 
   .header-actions {
     gap: 6px;
-    flex-shrink: 0;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
+
+  .profile-switcher {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .profile-btn {
+    flex: 1;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    text-align: center;
   }
 
   .header-actions .btn {
@@ -2056,6 +2119,7 @@ body.is-locked .main-content {
     padding: 6px 10px;
     font-size: 0.86rem;
     gap: 4px;
+    flex-shrink: 0;
   }
 
   .header-actions .btn svg {
@@ -2601,6 +2665,7 @@ body.is-locked .main-content {
   .glossary-return-bar,
   .glossary-toolbar,
   .checkup-mobile-cards,
+  .tab-panel.is-profile-hidden,
   #unlock-gate,
   #btn-lock-dashboard {
     display: none !important;

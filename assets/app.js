@@ -8,6 +8,8 @@
 
   var state = {
     data: null,
+    profiles: {},
+    activeProfile: "justin",
     encryptedMode: false,
     activeTab: "overview",
     printExpanded: false,
@@ -201,6 +203,27 @@
     return { cls: "badge-neutral", label: "日期缺漏" };
   }
 
+  function getActionStorageKey() {
+    if (!state.activeProfile || state.activeProfile === "justin") {
+      return ACTION_STORAGE_KEY;
+    }
+    return state.activeProfile + "_health_actions_v1";
+  }
+
+  function hasGarminData(dataObj) {
+    var d = dataObj || state.data;
+    if (!d || typeof d !== "object") return false;
+    if (d.has_garmin === false) return false;
+    if (getNested(d, ["analysis_report", "has_garmin"]) === false) return false;
+    var gs = d.garmin_summary;
+    return Boolean(gs && typeof gs === "object" && Object.keys(gs).length > 0);
+  }
+
+  function getActiveSubjectName() {
+    var d = state.data || {};
+    return d.subject || getNested(d, ["analysis_report", "subject"]) || (state.activeProfile === "rosita" ? "Rosita" : "Justin");
+  }
+
   /* --------------------------------------------------------------------------
    * localStorage (with strict try/catch fallback)
    * -------------------------------------------------------------------------- */
@@ -215,7 +238,21 @@
       window.localStorage.removeItem(testKey);
       if (back !== "1") throw new Error("localStorage 讀寫驗證失敗");
       state.storageAvailable = true;
-      var raw = window.localStorage.getItem(ACTION_STORAGE_KEY);
+      loadActionStorageForActiveProfile();
+    } catch (err) {
+      state.storageAvailable = false;
+      state.storageErrorMsg = err && err.message ? err.message : "localStorage 存取受限";
+      state.actionState = {};
+    }
+  }
+
+  function loadActionStorageForActiveProfile() {
+    if (!state.storageAvailable) {
+      state.actionState = {};
+      return;
+    }
+    try {
+      var raw = window.localStorage.getItem(getActionStorageKey());
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -224,11 +261,11 @@
             clean[k] = Boolean(parsed[k]);
           });
           state.actionState = clean;
+          return;
         }
       }
+      state.actionState = {};
     } catch (err) {
-      state.storageAvailable = false;
-      state.storageErrorMsg = err && err.message ? err.message : "localStorage 存取受限";
       state.actionState = {};
     }
   }
@@ -236,7 +273,7 @@
   function saveActionStorage() {
     if (!state.storageAvailable) return;
     try {
-      window.localStorage.setItem(ACTION_STORAGE_KEY, JSON.stringify(state.actionState));
+      window.localStorage.setItem(getActionStorageKey(), JSON.stringify(state.actionState));
     } catch (err) {
       state.storageAvailable = false;
       state.storageErrorMsg = err && err.message ? err.message : "localStorage 寫入失敗";
@@ -272,9 +309,10 @@
         intervalDays = Math.round((t2 - t1) / 86400000);
       }
     }
-    var betweenWin = getGarminWindowObj("between_checkups");
+    var showGarmin = hasGarminData(d);
+    var betweenWin = showGarmin ? getGarminWindowObj("between_checkups") : null;
     var disabledReason = "";
-    if (betweenWin && betweenWin.enabled === false) {
+    if (showGarmin && betweenWin && betweenWin.enabled === false) {
       disabledReason = betweenWin.disabled_reason || "兩次體檢區間尚未啟用";
     } else if (prevStatus !== "verified" || currStatus !== "verified" || !prevDate || !currDate) {
       var reasons = [];
@@ -295,7 +333,7 @@
       currNote: c26.exam_date_note || "",
       intervalDays: isFiniteNum(intervalDays) ? intervalDays : null,
       intervalNote: arDates.note || "",
-      betweenEnabled: Boolean(betweenWin ? betweenWin.enabled !== false : (!disabledReason)),
+      betweenEnabled: showGarmin ? Boolean(betweenWin ? betweenWin.enabled !== false : (!disabledReason)) : Boolean(!disabledReason),
       disabledReason: disabledReason || arDates.note || ""
     };
   }
@@ -439,25 +477,167 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Header Metadata
+   * Header Metadata & Profile Switcher
    * -------------------------------------------------------------------------- */
+  function updateProfileUi() {
+    var d = state.data || {};
+    var subject = getActiveSubjectName();
+    var showGarmin = hasGarminData(d);
+    var titleText = subject + " 個人健康數據追蹤報告";
+    document.title = titleText;
+
+    var titleEl = byId("site-title");
+    if (titleEl) titleEl.textContent = titleText;
+
+    var footBrand = byId("footer-brand");
+    if (footBrand) {
+      var modeLabel = state.encryptedMode ? "加密發布版" : "離線版";
+      footBrand.textContent = titleText + "（" + modeLabel + "）｜本報告僅供個人健康數據追蹤參考，非醫療診斷";
+    }
+
+    /* Configure visible tabs & numbering (6 tabs with Garmin, 4 tabs without) */
+    var tabDefs = showGarmin
+      ? [
+          ["overview", "1. 總覽"],
+          ["checkup", "2. 健檢比較"],
+          ["garmin", "3. Garmin 成果"],
+          ["correlations", "4. 關聯解讀"],
+          ["actions", "5. 行動清單"],
+          ["glossary", "6. 專有名詞解釋"]
+        ]
+      : [
+          ["overview", "1. 總覽"],
+          ["checkup", "2. 健檢比較"],
+          ["actions", "3. 行動清單"],
+          ["glossary", "4. 專有名詞解釋"]
+        ];
+    var visibleMap = {};
+    tabDefs.forEach(function (pair) {
+      visibleMap[pair[0]] = pair[1];
+      TAB_DISPLAY_NAMES[pair[0]] = pair[1];
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      var key = btn.getAttribute("data-tab");
+      var lbl = visibleMap[key];
+      if (lbl) {
+        btn.classList.remove("is-profile-hidden");
+        btn.textContent = lbl;
+      } else {
+        btn.classList.add("is-profile-hidden");
+      }
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (panel) {
+      var key = panel.getAttribute("data-panel");
+      var lbl = visibleMap[key];
+      if (lbl) {
+        panel.classList.remove("is-profile-hidden");
+        var h2 = panel.querySelector(".section-print-header h2");
+        if (h2) h2.textContent = lbl;
+      } else {
+        panel.classList.add("is-profile-hidden");
+      }
+    });
+
+    var printInfoSpan = document.querySelector("#print-mode-banner .print-mode-info span");
+    if (printInfoSpan) {
+      var printScopeText = showGarmin ? ("全部 " + tabDefs.length + " 個分頁與圖表") : ("全部 " + tabDefs.length + " 個分頁");
+      printInfoSpan.textContent = "下方已展開" + printScopeText + "。請點選「立即列印／另存 PDF」或使用瀏覽器列印快捷鍵（Ctrl+P ／ Cmd+P），目的地選擇「另存為 PDF」，建議勾選「背景圖形」。";
+    }
+  }
+
+  function renderProfileSwitcher() {
+    var wrap = byId("profile-switcher");
+    if (!wrap) return;
+    var keys = Object.keys(state.profiles || {});
+    if (keys.length <= 1) {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    var html = "";
+    keys.forEach(function (k) {
+      var pObj = state.profiles[k] || {};
+      var label = pObj.subject || getNested(pObj, ["analysis_report", "subject"]) || k;
+      var active = k === state.activeProfile ? " is-active" : "";
+      html += '<button type="button" class="profile-btn' + active + '" data-profile="' + esc(k) + '" aria-pressed="' + (k === state.activeProfile ? "true" : "false") + '">' + esc(label) + '</button>';
+    });
+    wrap.innerHTML = html;
+    wrap.hidden = false;
+    wrap.querySelectorAll(".profile-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var nextKey = btn.getAttribute("data-profile");
+        if (nextKey && nextKey !== state.activeProfile) {
+          switchProfile(nextKey);
+        }
+      });
+    });
+  }
+
+  function switchProfile(profileKey) {
+    if (!state.profiles[profileKey]) return;
+    if (state.printExpanded) {
+      setPrintExpanded(false);
+    }
+    disposeAllGarminCharts();
+    state.activeProfile = profileKey;
+    state.data = state.profiles[profileKey];
+    state.garminWindow = "recent_1y";
+    state.garminRenderedFor = null;
+    state.lastChartMobileMode = null;
+    state.checkupFilters = { category: "all", keyword: "", abnormal: "all", direction: "all" };
+    state.glossaryFilters = { category: "all", keyword: "" };
+    state.glossaryReturn = null;
+    state.confirmResetActions = false;
+    loadActionStorageForActiveProfile();
+
+    updateProfileUi();
+    renderProfileSwitcher();
+    renderHeaderMeta();
+    buildGlossaryIndex();
+    renderOverviewTab();
+    renderCheckupTab();
+    if (hasGarminData(state.data)) {
+      renderGarminTab();
+      renderCorrelationsTab();
+    } else {
+      var gEl = byId("garmin-content");
+      var cEl = byId("correlations-content");
+      if (gEl) gEl.innerHTML = "";
+      if (cEl) cEl.innerHTML = "";
+    }
+    renderActionsTab();
+    renderGlossaryTab();
+    switchTab("overview");
+    setTimeout(updateTabNavScrollHints, 60);
+  }
+
   function renderHeaderMeta() {
     var d = state.data || {};
+    var showGarmin = hasGarminData(d);
     var gen = d.generated_at || getNested(d, ["analysis_report", "generated_at"]) || getNested(d, ["garmin_summary", "generated_at"]) || "未標註";
-    var r1 = getGarminWindowObj("recent_1y");
-    var rRange = (r1 && r1.start_date && r1.end_date) ? (r1.start_date + " 至 " + r1.end_date) : "尚未載入";
     var dates = getOverviewDates();
     var checkupStr = (dates.prevDate && dates.currDate)
       ? (dates.prevLabel + " 至 " + dates.currLabel)
       : "待確認體檢日期";
     var metaEl = byId("header-meta");
     if (metaEl) {
-      metaEl.textContent = "資料產生時間：" + safeText(gen) + "｜健檢涵蓋：" + checkupStr + "｜Garmin 近一年：" + rRange;
+      if (showGarmin) {
+        var r1 = getGarminWindowObj("recent_1y");
+        var rRange = (r1 && r1.start_date && r1.end_date) ? (r1.start_date + " 至 " + r1.end_date) : "尚未載入";
+        metaEl.textContent = "資料產生時間：" + safeText(gen) + "｜健檢涵蓋：" + checkupStr + "｜Garmin 近一年：" + rRange;
+      } else {
+        metaEl.textContent = "資料產生時間：" + safeText(gen) + "｜健檢涵蓋：" + checkupStr + "｜僅兩期健檢比較（無穿戴裝置資料）";
+      }
     }
     var footEl = byId("footer-meta");
     if (footEl) {
-      var ver = (window.echarts && window.echarts.version) ? window.echarts.version : "5";
-      footEl.textContent = "圖表引擎：Apache ECharts " + ver + "（本地離線授權）｜無執行期外連";
+      if (showGarmin) {
+        var ver = (window.echarts && window.echarts.version) ? window.echarts.version : "5";
+        footEl.textContent = "圖表引擎：Apache ECharts " + ver + "（本地離線授權）｜無執行期外連";
+      } else {
+        footEl.textContent = "本受檢者僅含兩期健檢比較｜無執行期外連";
+      }
     }
   }
 
@@ -542,7 +722,8 @@
         folder_year_discrepancy: "健檢日期核對說明",
         non_subject_exclusion: "資料篩選與排除說明",
         checkup_page_gaps: "健檢報告缺頁與待補項目",
-        garmin_coverage_gaps: "Garmin 覆蓋缺口與截止日"
+        garmin_coverage_gaps: "Garmin 覆蓋缺口與截止日",
+        wearable_scope: "穿戴裝置資料涵蓋說明"
       };
       var dscEntries = [];
       Object.keys(dsc).forEach(function (k) {
@@ -586,7 +767,8 @@
     html += '  <div class="kpi-label">兩次體檢間隔天數</div>';
     if (dates.intervalDays !== null && dates.betweenEnabled) {
       html += '  <div class="kpi-value">' + esc(fmtNum(dates.intervalDays, 0)) + ' 天</div>';
-      html += '  <div class="kpi-sub"><span class="badge badge-good">區間比較已啟用</span> ' + esc(safeText(dates.intervalNote, "")) + '</div>';
+      var okBadge = hasGarminData(d) ? "區間比較已啟用" : "兩期日期已驗證";
+      html += '  <div class="kpi-sub"><span class="badge badge-good">' + okBadge + '</span> ' + esc(safeText(dates.intervalNote, "")) + '</div>';
     } else {
       html += '  <div class="kpi-value">暫不計算</div>';
       html += '  <div class="kpi-sub"><span class="badge badge-warn">區間已停用</span> ' + esc(safeText(dates.disabledReason, "日期未完整驗證")) + '</div>';
@@ -665,12 +847,14 @@
       html += '<div class="notice notice-neutral">尚未提供關鍵變化摘要。</div>';
     }
 
-    /* 4. Garmin Summary side-by-side */
-    html += '<div class="section-heading"><h3>運動與恢復成果摘要（近一年 vs 體檢區間）</h3></div>';
-    html += '<div class="card"><div class="grid-2">';
-    html += renderWindowMiniSummary("近一年（365 天）", getGarminWindowObj("recent_1y"), "尚未載入近一年 Garmin 摘要");
-    html += renderWindowMiniSummary("兩次體檢區間", getGarminWindowObj("between_checkups"), dates.disabledReason);
-    html += '</div></div>';
+    /* 4. Garmin Summary side-by-side (only when subject has Garmin data) */
+    if (hasGarminData(d)) {
+      html += '<div class="section-heading"><h3>運動與恢復成果摘要（近一年 vs 體檢區間）</h3></div>';
+      html += '<div class="card"><div class="grid-2">';
+      html += renderWindowMiniSummary("近一年（365 天）", getGarminWindowObj("recent_1y"), "尚未載入近一年 Garmin 摘要");
+      html += renderWindowMiniSummary("兩次體檢區間", getGarminWindowObj("between_checkups"), dates.disabledReason);
+      html += '</div></div>';
+    }
 
     /* 5. Priority 3 Actions */
     var prioActions = asArray(ov.priority_actions);
@@ -2997,9 +3181,26 @@
     if (meta) meta.textContent = "已鎖定";
   }
 
-  function renderUnlockedDashboard(dataObj, isEncryptedMode) {
-    state.data = dataObj;
+  function renderUnlockedDashboard(profilePayload, isEncryptedMode) {
+    var profilesMap = {};
+    var defaultKey = "justin";
+    if (profilePayload && profilePayload.bundle_format === "multi_profile_v2" && profilePayload.profiles && typeof profilePayload.profiles === "object") {
+      profilesMap = profilePayload.profiles;
+      if (profilePayload.default_profile && profilesMap[profilePayload.default_profile]) {
+        defaultKey = profilePayload.default_profile;
+      } else {
+        defaultKey = Object.keys(profilesMap)[0];
+      }
+    } else if (profilePayload && typeof profilePayload === "object") {
+      profilesMap = { justin: profilePayload };
+      defaultKey = "justin";
+    }
+
+    state.profiles = profilesMap;
+    state.activeProfile = defaultKey;
+    state.data = profilesMap[defaultKey];
     state.encryptedMode = Boolean(isEncryptedMode);
+    loadActionStorageForActiveProfile();
     document.body.classList.remove("is-locked");
 
     var gate = byId("unlock-gate");
@@ -3013,12 +3214,16 @@
     if (btnToggle) btnToggle.disabled = false;
     if (btnLock) btnLock.hidden = !state.encryptedMode;
 
+    updateProfileUi();
+    renderProfileSwitcher();
     renderHeaderMeta();
     buildGlossaryIndex();
     renderOverviewTab();
     renderCheckupTab();
-    renderGarminTab();
-    renderCorrelationsTab();
+    if (hasGarminData(state.data)) {
+      renderGarminTab();
+      renderCorrelationsTab();
+    }
     renderActionsTab();
     renderGlossaryTab();
     setTimeout(updateTabNavScrollHints, 60);
@@ -3033,12 +3238,24 @@
     }
     disposeAllGarminCharts();
     state.data = null;
+    state.profiles = {};
+    state.activeProfile = "justin";
     state.glossaryIndex = null;
     state.garminRenderedFor = null;
     state.lastChartMobileMode = null;
     state.glossaryReturn = null;
     state.activeTab = "overview";
     clearDashboardDom();
+    var pWrap = byId("profile-switcher");
+    if (pWrap) {
+      pWrap.hidden = true;
+      pWrap.innerHTML = "";
+    }
+    document.title = "個人健康儀表板";
+    var tEl = byId("site-title");
+    if (tEl) tEl.textContent = "個人健康儀表板";
+    var fbEl = byId("footer-brand");
+    if (fbEl) fbEl.textContent = "個人健康儀表板（加密發布版）｜本報告僅供個人健康數據追蹤參考，非醫療診斷";
 
     document.querySelectorAll(".tab-btn").forEach(function (btn) {
       var isFirst = btn.getAttribute("data-tab") === "overview";
@@ -3057,7 +3274,7 @@
     if (root) root.hidden = true;
     if (btnLock) btnLock.hidden = true;
     if (gate) gate.hidden = false;
-    if (remember) remember.checked = false;
+    if (remember) remember.checked = true;
     setUnlockError("");
     document.body.classList.add("is-locked");
     if (input) {
@@ -3281,7 +3498,15 @@
     bindGlobalEvents();
 
     if (window.DASHBOARD_DATA && typeof window.DASHBOARD_DATA === "object") {
-      renderUnlockedDashboard(window.DASHBOARD_DATA, false);
+      var plainProfiles = { justin: window.DASHBOARD_DATA };
+      if (window.ROSITA_DASHBOARD_DATA && typeof window.ROSITA_DASHBOARD_DATA === "object") {
+        plainProfiles.rosita = window.ROSITA_DASHBOARD_DATA;
+      }
+      renderUnlockedDashboard({
+        bundle_format: "multi_profile_v2",
+        default_profile: "justin",
+        profiles: plainProfiles
+      }, false);
       return;
     }
 

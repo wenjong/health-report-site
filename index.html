@@ -25,12 +25,13 @@
           </svg>
         </div>
         <div>
-          <h1 class="site-title">個人健康儀表板</h1>
+          <h1 class="site-title" id="site-title">個人健康儀表板</h1>
           <p class="site-subtitle" id="header-meta">加密發布版｜已鎖定</p>
         </div>
       </div>
 
       <div class="header-actions no-print">
+        <div id="profile-switcher" class="profile-switcher" role="group" aria-label="切換受檢者" hidden></div>
         <button type="button" id="btn-toggle-print" class="btn btn-primary" disabled>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -105,8 +106,8 @@
             <button type="button" id="btn-toggle-passphrase" class="btn btn-secondary unlock-toggle-btn" aria-label="顯示或隱藏口令">顯示</button>
           </div>
           <label class="unlock-remember">
-            <input type="checkbox" id="unlock-remember-session" />
-            <span>僅於目前分頁暫存解鎖狀態（關閉分頁或鎖定後即清除）</span>
+            <input type="checkbox" id="unlock-remember-session" checked />
+            <span>於目前分頁暫存解鎖狀態（關閉分頁或鎖定後即清除）</span>
           </label>
           <div id="unlock-error" class="unlock-error" role="alert" hidden></div>
           <button type="submit" id="btn-unlock-submit" class="btn btn-primary unlock-submit-btn">解鎖檢視</button>
@@ -168,7 +169,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>個人健康儀表板（加密發布版）｜本報告僅供個人健康數據追蹤參考，非醫療診斷</span>
+      <span id="footer-brand">個人健康儀表板（加密發布版）｜本報告僅供個人健康數據追蹤參考，非醫療診斷</span>
       <span id="footer-meta">圖表引擎：Apache ECharts 5（本地離線授權）</span>
     </div>
   </footer>
