@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>個人健康儀表板</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230369a1'%2F%3E%3Cstop offset='100%25' stop-color='%230f766e'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'%2F%3E%3Cpolyline points='28 16 23 16 19.5 25 12.5 7 9 16 4 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%2F%3E%3C%2Fsvg%3E" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="publish-mode is-locked">
+  <div class="disclaimer-bar" role="alert">
+    <div class="container disclaimer-inner">
+      <span class="disclaimer-badge">重要聲明</span>
+      <span class="disclaimer-text">本報告僅供個人健康數據追蹤參考，非醫療診斷</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-title-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">個人健康儀表板</h1>
+          <p class="site-subtitle" id="header-meta">加密發布版｜已鎖定</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button type="button" id="btn-toggle-print" class="btn btn-primary" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span id="btn-toggle-print-label" class="label-desktop">完整展開列印／另存 PDF</span>
+          <span id="btn-toggle-print-label-mobile" class="label-mobile">列印／PDF</span>
+        </button>
+        <button type="button" id="btn-lock-dashboard" class="btn btn-secondary btn-lock" hidden>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>立即鎖定</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="print-mode-banner no-print" id="print-mode-banner" hidden>
+      <div class="container print-mode-inner">
+        <div class="print-mode-info">
+          <strong>已切換至完整展開檢視模式</strong>
+          <span>下方已展開全部 6 個分頁與圖表。請點選「立即列印／另存 PDF」或使用瀏覽器列印快捷鍵（Ctrl+P ／ Cmd+P），目的地選擇「另存為 PDF」，建議勾選「背景圖形」。</span>
+        </div>
+        <div class="print-mode-buttons">
+          <button type="button" id="btn-print-now" class="btn btn-primary btn-sm">立即列印／另存 PDF</button>
+          <button type="button" id="btn-exit-print" class="btn btn-secondary btn-sm">返回分頁檢視</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tab-nav no-print" aria-label="報告分頁">
+      <div class="container tab-nav-inner" role="tablist">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+          1. 總覽
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-checkup" data-tab="checkup">
+          2. 健檢比較
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-garmin" data-tab="garmin">
+          3. Garmin 成果
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-correlations" data-tab="correlations">
+          4. 關聯解讀
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-actions" data-tab="actions">
+          5. 行動清單
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-glossary" data-tab="glossary">
+          6. 專有名詞解釋
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content" id="main-content">
+    <section id="unlock-gate" class="unlock-gate" aria-labelledby="unlock-title">
+      <div class="unlock-card">
+        <div class="unlock-brand" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1 id="unlock-title" class="unlock-title">個人健康儀表板</h1>
+        <p class="unlock-desc">此報告已於本地端加密封裝。請輸入口令以在瀏覽器本機解密檢視。</p>
+        <form id="unlock-form" class="unlock-form" novalidate>
+          <label for="unlock-passphrase" class="unlock-label">解鎖口令</label>
+          <div class="unlock-input-group">
+            <input type="password" id="unlock-passphrase" class="unlock-input" autocomplete="current-password" placeholder="請輸入口令" required />
+            <button type="button" id="btn-toggle-passphrase" class="btn btn-secondary unlock-toggle-btn" aria-label="顯示或隱藏口令">顯示</button>
+          </div>
+          <label class="unlock-remember">
+            <input type="checkbox" id="unlock-remember-session" />
+            <span>僅於目前分頁暫存解鎖狀態（關閉分頁或鎖定後即清除）</span>
+          </label>
+          <div id="unlock-error" class="unlock-error" role="alert" hidden></div>
+          <button type="submit" id="btn-unlock-submit" class="btn btn-primary unlock-submit-btn">解鎖檢視</button>
+        </form>
+        <p class="unlock-security-note">解密全程使用瀏覽器原生 Web Crypto API（PBKDF2-SHA256 ＋ AES-256-GCM）於本機運算，口令不會傳送至任何伺服器。</p>
+      </div>
+    </section>
+
+    <section id="missing-data-banner" class="empty-state-card" hidden>
+      <div class="empty-state-icon" aria-hidden="true">!</div>
+      <h2>尚未載入加密資料包</h2>
+      <p>偵測不到有效的加密資料封包。請確認發布檔已完整部署後重新整理頁面。</p>
+    </section>
+
+    <div id="dashboard-root" hidden>
+      <section id="panel-overview" class="tab-panel is-active" role="tabpanel" data-panel="overview">
+        <div class="section-print-header">
+          <h2>1. 總覽</h2>
+        </div>
+        <div id="overview-content"></div>
+      </section>
+
+      <section id="panel-checkup" class="tab-panel" role="tabpanel" data-panel="checkup">
+        <div class="section-print-header">
+          <h2>2. 健檢比較</h2>
+        </div>
+        <div id="checkup-content"></div>
+      </section>
+
+      <section id="panel-garmin" class="tab-panel" role="tabpanel" data-panel="garmin">
+        <div class="section-print-header">
+          <h2>3. Garmin 成果</h2>
+        </div>
+        <div id="garmin-content"></div>
+      </section>
+
+      <section id="panel-correlations" class="tab-panel" role="tabpanel" data-panel="correlations">
+        <div class="section-print-header">
+          <h2>4. 關聯解讀</h2>
+        </div>
+        <div id="correlations-content"></div>
+      </section>
+
+      <section id="panel-actions" class="tab-panel" role="tabpanel" data-panel="actions">
+        <div class="section-print-header">
+          <h2>5. 行動清單</h2>
+        </div>
+        <div id="actions-content"></div>
+      </section>
+
+      <section id="panel-glossary" class="tab-panel" role="tabpanel" data-panel="glossary">
+        <div class="section-print-header">
+          <h2>6. 專有名詞解釋</h2>
+        </div>
+        <div id="glossary-content"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>個人健康儀表板（加密發布版）｜本報告僅供個人健康數據追蹤參考，非醫療診斷</span>
+      <span id="footer-meta">圖表引擎：Apache ECharts 5（本地離線授權）</span>
+    </div>
+  </footer>
+
+  <script src="./assets/vendor/echarts.min.js"></script>
+  <script src="./data/dashboard_data.enc.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
