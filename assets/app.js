@@ -1424,7 +1424,7 @@
             borderWidth: 1,
             borderRadius: 3,
             padding: mobile ? [1, 4] : [2, 6],
-            fontSize: mobile ? 9 : 10
+            fontSize: mobile ? 10 : 11
           }
         });
       }
@@ -1709,7 +1709,7 @@
             itemWidth: mobile ? 10 : 14,
             itemHeight: mobile ? 8 : 10,
             itemGap: mobile ? 8 : 10,
-            textStyle: { fontSize: mobile ? 10 : 11 }
+            textStyle: { fontSize: mobile ? 11 : 12 }
           },
           series: [{
             type: "pie",
@@ -1719,7 +1719,7 @@
             itemStyle: { borderRadius: 4, borderColor: "#fff", borderWidth: 2 },
             label: {
               formatter: mobile ? "{b}\n{d}%" : "{b}\n{d}%",
-              fontSize: mobile ? 10 : 11
+              fontSize: mobile ? 11 : 12
             },
             labelLine: { length: mobile ? 8 : 15, length2: mobile ? 6 : 12 },
             data: list.map(function (c) {
@@ -1796,22 +1796,22 @@
     ch.setOption({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, confine: true },
       legend: mobile
-        ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 8, textStyle: { fontSize: 10 } }
-        : { top: 0, textStyle: { fontSize: 11 } },
+        ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 8, textStyle: { fontSize: 11 } }
+        : { top: 0, textStyle: { fontSize: 12 } },
       grid: mobile
-        ? { top: 24, right: 10, bottom: 74, left: 38 }
-        : { top: 34, right: 16, bottom: 40, left: 46 },
+        ? { top: 28, right: 10, bottom: 78, left: 42 }
+        : { top: 36, right: 16, bottom: 44, left: 50 },
       xAxis: {
         type: "category",
         data: months,
         axisLabel: {
-          fontSize: mobile ? 9 : 10,
+          fontSize: mobile ? 10 : 11,
           rotate: mobile ? 40 : (months.length > 8 ? 30 : 0),
           hideOverlap: true,
           formatter: mobile ? function (v) { return v && v.length >= 7 ? v.slice(2) : v; } : undefined
         }
       },
-      yAxis: { type: "value", name: isHours ? (mobile ? "時" : "小時") : "次", nameTextStyle: { fontSize: 10 } },
+      yAxis: { type: "value", name: isHours ? (mobile ? "時" : "小時") : "次", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
       series: series
     });
   }
@@ -1900,13 +1900,13 @@
         chCat.setOption({
           tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, confine: true },
           legend: mobile
-            ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 10 } }
-            : { top: 0, textStyle: { fontSize: 10 } },
+            ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 11 } }
+            : { top: 0, textStyle: { fontSize: 11 } },
           grid: mobile
-            ? { top: 18, right: 14, bottom: 72, left: 60 }
-            : { top: 30, right: 16, bottom: 26, left: 76 },
-          xAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 10 } },
-          yAxis: { type: "category", data: catKeys.map(function (c) { return sportLabelMap[c] || c; }), axisLabel: { fontSize: mobile ? 10 : 11 } },
+            ? { top: 20, right: 16, bottom: 78, left: 66 }
+            : { top: 32, right: 18, bottom: 28, left: 82 },
+          xAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+          yAxis: { type: "category", data: catKeys.map(function (c) { return sportLabelMap[c] || c; }), axisLabel: { fontSize: mobile ? 11 : 12 } },
           series: catSeries
         });
       }
@@ -1943,10 +1943,10 @@
             }
           },
           grid: mobile
-            ? { top: 24, right: 10, bottom: 32, left: 38 }
-            : { top: 18, right: 16, bottom: 28, left: 48 },
-          xAxis: { type: "category", data: zNames, axisLabel: { fontSize: mobile ? 9 : 10, interval: 0 } },
-          yAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 10 } },
+            ? { top: 28, right: 10, bottom: 34, left: 42 }
+            : { top: 22, right: 16, bottom: 30, left: 52 },
+          xAxis: { type: "category", data: zNames, axisLabel: { fontSize: mobile ? 10 : 11, interval: 0 } },
+          yAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
           series: [{
             name: "時數",
             type: "bar",
@@ -1954,7 +1954,7 @@
             label: {
               show: !mobile,
               position: "top",
-              fontSize: 10,
+              fontSize: 11,
               formatter: function (p) { return p.data && p.data.pct !== null ? (fmtNum(p.value, 1) + "h (" + fmtNum(p.data.pct, 0) + "%)") : (fmtNum(p.value, 1) + "h"); }
             },
             data: arrVals
@@ -1968,10 +1968,10 @@
         ch.setOption({
           tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, confine: true },
           grid: mobile
-            ? { top: 24, right: 10, bottom: 32, left: 38 }
-            : { top: 16, right: 16, bottom: 28, left: 48 },
-          xAxis: { type: "category", data: zNames, axisLabel: { fontSize: mobile ? 9 : 10, interval: 0 } },
-          yAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 10 } },
+            ? { top: 28, right: 10, bottom: 34, left: 42 }
+            : { top: 20, right: 16, bottom: 30, left: 52 },
+          xAxis: { type: "category", data: zNames, axisLabel: { fontSize: mobile ? 10 : 11, interval: 0 } },
+          yAxis: { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
           series: [{ name: "時數", type: "bar", barMaxWidth: mobile ? 30 : 48, data: vals }]
         });
       }
@@ -2071,17 +2071,17 @@
           }
         },
         legend: mobile
-          ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 10, textStyle: { fontSize: 10 } }
-          : { top: 0 },
+          ? { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 10, textStyle: { fontSize: 11 } }
+          : { top: 0, textStyle: { fontSize: 12 } },
         grid: mobile
-          ? { top: 32, right: 10, bottom: 72, left: 40 }
-          : { top: 34, right: 20, bottom: 48, left: 48 },
+          ? { top: 34, right: 10, bottom: 76, left: 42 }
+          : { top: 36, right: 20, bottom: 50, left: 52 },
         xAxis: {
           type: "category",
           data: labels,
-          axisLabel: { fontSize: mobile ? 9 : 10, interval: mobile ? "auto" : 0, rotate: mobile ? 22 : 0, hideOverlap: true }
+          axisLabel: { fontSize: mobile ? 10 : 11, interval: mobile ? "auto" : 0, rotate: mobile ? 22 : 0, hideOverlap: true }
         },
-        yAxis: { type: "value", name: "bpm", scale: true, nameTextStyle: { fontSize: 10 } },
+        yAxis: { type: "value", name: "bpm", scale: true, nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
         series: series
       });
     }
@@ -2136,19 +2136,19 @@
     var markLine = buildCheckupMarkLines(winObj, dates);
     var sharedZoomInside = { type: "inside", xAxisIndex: 0, filterMode: "none" };
     var sharedZoomSlider = { type: "slider", xAxisIndex: 0, height: mobile ? 16 : 18, bottom: mobile ? 4 : 6, filterMode: "none" };
-    var mobileLegendBase = { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 9.5 } };
+    var mobileLegendBase = { bottom: 0, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 10.5 } };
 
     /* Chart A: RHR + HRV */
     var chA = initChart("chart-sync-rhr-hrv");
     if (chA) {
       chA.setOption({
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, confine: true },
-        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 10 } },
-        grid: mobile ? { top: 28, right: 38, bottom: 64, left: 38 } : { top: 48, right: 48, bottom: 48, left: 46 },
-        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 9 : 10, hideOverlap: true, formatter: xAxisFmt } },
+        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 11.5 } },
+        grid: mobile ? { top: 30, right: 42, bottom: 70, left: 42 } : { top: 50, right: 52, bottom: 50, left: 50 },
+        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 10 : 11, hideOverlap: true, formatter: xAxisFmt } },
         yAxis: [
-          { type: "value", name: mobile ? "bpm" : "RHR (bpm)", scale: true, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 } },
-          { type: "value", name: mobile ? "ms" : "HRV (ms)", scale: true, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 }, splitLine: { show: false } }
+          { type: "value", name: mobile ? "bpm" : "RHR (bpm)", scale: true, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+          { type: "value", name: mobile ? "ms" : "HRV (ms)", scale: true, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 }, splitLine: { show: false } }
         ],
         dataZoom: [sharedZoomInside, { type: "slider", xAxisIndex: 0, show: false, filterMode: "none" }],
         series: [
@@ -2212,12 +2212,12 @@
         sVals.push({ value: toNum(dist[s[0]]) || 0, itemStyle: { color: s[2] } });
       });
       chHrvStatus.setOption({
-        title: { text: "HRV 狀態分布（天數）", left: "center", top: 2, textStyle: { fontSize: 12, fontWeight: 700, color: "#0f172a" } },
+        title: { text: "HRV 狀態分布（天數）", left: "center", top: 2, textStyle: { fontSize: 13, fontWeight: 700, color: "#0f172a" } },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, confine: true },
-        grid: mobile ? { top: 34, right: 28, bottom: 26, left: 48 } : { top: 40, right: 34, bottom: 32, left: 56 },
-        xAxis: { type: "value", name: "天", nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: mobile ? 9 : 10 } },
-        yAxis: { type: "category", data: sCats, axisLabel: { fontSize: mobile ? 10 : 11 } },
-        series: [{ name: "天數", type: "bar", barMaxWidth: 26, label: { show: true, position: "right", fontSize: 10 }, data: sVals }]
+        grid: mobile ? { top: 36, right: 30, bottom: 28, left: 54 } : { top: 42, right: 36, bottom: 34, left: 62 },
+        xAxis: { type: "value", name: "天", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+        yAxis: { type: "category", data: sCats, axisLabel: { fontSize: mobile ? 11 : 12 } },
+        series: [{ name: "天數", type: "bar", barMaxWidth: 26, label: { show: true, position: "right", fontSize: 11 }, data: sVals }]
       });
     }
 
@@ -2226,12 +2226,12 @@
     if (chB) {
       chB.setOption({
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, confine: true },
-        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 10 } },
-        grid: mobile ? { top: 28, right: 38, bottom: 64, left: 38 } : { top: 48, right: 48, bottom: 48, left: 46 },
-        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 9 : 10, hideOverlap: true, formatter: xAxisFmt } },
+        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 11.5 } },
+        grid: mobile ? { top: 30, right: 42, bottom: 70, left: 42 } : { top: 50, right: 52, bottom: 50, left: 50 },
+        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 10 : 11, hideOverlap: true, formatter: xAxisFmt } },
         yAxis: [
-          { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 } },
-          { type: "value", name: mobile ? "分" : "分數", min: 0, max: 100, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 }, splitLine: { show: false } }
+          { type: "value", name: mobile ? "時" : "小時", nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+          { type: "value", name: mobile ? "分" : "分數", min: 0, max: 100, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 }, splitLine: { show: false } }
         ],
         dataZoom: [sharedZoomInside, { type: "slider", xAxisIndex: 0, show: false, filterMode: "none" }],
         series: [
@@ -2283,12 +2283,12 @@
     if (chC) {
       chC.setOption({
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, confine: true },
-        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 10 } },
-        grid: mobile ? { top: 28, right: 38, bottom: 74, left: 38 } : { top: 48, right: 48, bottom: 48, left: 46 },
-        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 9 : 10, hideOverlap: true, formatter: xAxisFmt } },
+        legend: mobile ? mobileLegendBase : { top: 0, textStyle: { fontSize: 11.5 } },
+        grid: mobile ? { top: 30, right: 42, bottom: 80, left: 42 } : { top: 50, right: 52, bottom: 50, left: 50 },
+        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 10 : 11, hideOverlap: true, formatter: xAxisFmt } },
         yAxis: [
-          { type: "value", name: mobile ? "指數" : "指數 (0 至 100)", min: 0, max: 100, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 } },
-          { type: "value", name: mobile ? "kg" : "體重 (kg)", scale: true, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 }, splitLine: { show: false } }
+          { type: "value", name: mobile ? "指數" : "指數 (0 至 100)", min: 0, max: 100, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+          { type: "value", name: mobile ? "kg" : "體重 (kg)", scale: true, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 }, splitLine: { show: false } }
         ],
         dataZoom: [sharedZoomInside, { type: "slider", xAxisIndex: 0, show: false, filterMode: "none" }],
         series: [
@@ -2352,13 +2352,13 @@
       chD.setOption({
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, confine: true },
         legend: mobile
-          ? { bottom: 26, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 9 } }
-          : { top: 0, textStyle: { fontSize: 10 } },
-        grid: mobile ? { top: 28, right: 38, bottom: 106, left: 38 } : { top: 54, right: 54, bottom: 56, left: 48 },
-        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 9 : 10, hideOverlap: true, formatter: xAxisFmt } },
+          ? { bottom: 26, left: "center", itemWidth: 10, itemHeight: 8, itemGap: 6, textStyle: { fontSize: 10 } }
+          : { top: 0, textStyle: { fontSize: 11.5 } },
+        grid: mobile ? { top: 30, right: 42, bottom: 114, left: 42 } : { top: 56, right: 56, bottom: 58, left: 52 },
+        xAxis: { type: "category", data: dates, boundaryGap: false, axisLabel: { fontSize: mobile ? 10 : 11, hideOverlap: true, formatter: xAxisFmt } },
         yAxis: [
-          { type: "value", name: "負荷", nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 } },
-          { type: "value", name: mobile ? "VO2/TE" : "VO2 Max ／ TE", scale: true, nameTextStyle: { fontSize: mobile ? 9 : 10 }, axisLabel: { fontSize: mobile ? 9 : 10 }, splitLine: { show: false } }
+          { type: "value", name: "負荷", nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 } },
+          { type: "value", name: mobile ? "VO2/TE" : "VO2 Max ／ TE", scale: true, nameTextStyle: { fontSize: mobile ? 10 : 11 }, axisLabel: { fontSize: mobile ? 10 : 11 }, splitLine: { show: false } }
         ],
         dataZoom: [sharedZoomInside, sharedZoomSlider],
         series: [
