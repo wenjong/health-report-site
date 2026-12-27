@@ -35,7 +35,9 @@
       keyword: ""
     },
     glossaryReturn: null,
+    glossaryReturnDismissed: false,
     glossaryIndex: null,
+    activeModalTerm: null,
     unlockBound: false
   };
 
@@ -576,6 +578,7 @@
 
   function switchProfile(profileKey) {
     if (!state.profiles[profileKey]) return;
+    closeTermModal({ keepHistory: true, skipFocus: true });
     if (state.printExpanded) {
       setPrintExpanded(false);
     }
@@ -588,7 +591,9 @@
     state.checkupFilters = { category: "all", keyword: "", abnormal: "all", direction: "all" };
     state.glossaryFilters = { category: "all", keyword: "" };
     state.glossaryReturn = null;
+    state.glossaryReturnDismissed = false;
     state.confirmResetActions = false;
+    updateGlossaryFloatingReturn();
     loadActionStorageForActiveProfile();
 
     updateProfileUi();
@@ -2853,11 +2858,136 @@
     });
   }
 
-  function jumpToGlossaryTerm(anchorId, clickedEl) {
+  function updateGlossaryFloatingReturn() {
+    var bar = byId("glossary-floating-return");
+    var btnBack = byId("btn-glossary-floating-back");
+    if (!bar) return;
+    var show = Boolean(
+      state.data &&
+      state.activeTab === "glossary" &&
+      state.glossaryReturn &&
+      !state.glossaryReturnDismissed &&
+      !state.printExpanded
+    );
+    bar.hidden = !show;
+    document.body.classList.toggle("has-glossary-floating", show);
+    if (show && btnBack && state.glossaryReturn) {
+      btnBack.textContent = "← 返回「" + safeText(state.glossaryReturn.tabLabel) + "」原位置";
+    }
+  }
+
+  function openTermModal(anchorId, clickedEl) {
     var idx = state.glossaryIndex || buildGlossaryIndex();
     var entry = idx.byAnchor[anchorId];
-    var scrollBack = window.scrollY || window.pageYOffset || 0;
-    var fromTab = state.activeTab;
+    if (!entry) {
+      jumpToGlossaryTerm(anchorId, clickedEl);
+      return;
+    }
+
+    var backdrop = byId("term-modal-backdrop");
+    var titleEl = byId("term-modal-title");
+    var catEl = byId("term-modal-category");
+    var bodyEl = byId("term-modal-body");
+    var dismissBtn = byId("btn-term-modal-dismiss");
+    if (!backdrop || !titleEl || !bodyEl) {
+      jumpToGlossaryTerm(anchorId, clickedEl);
+      return;
+    }
+
+    var displayTitle = entry.term;
+    if (entry.shortLabel && entry.term.toLowerCase().indexOf(entry.shortLabel.toLowerCase()) === -1) {
+      displayTitle += "（" + entry.shortLabel + "）";
+    }
+    titleEl.textContent = displayTitle;
+    if (catEl) catEl.textContent = entry.category || "專有名詞";
+
+    var bodyHtml = "";
+    if (entry.summary) {
+      bodyHtml += '<p class="term-modal-summary">' + esc(entry.summary) + '</p>';
+    }
+    if (entry.explanation) {
+      bodyHtml += '<p class="term-modal-explanation">' + esc(entry.explanation) + '</p>';
+    }
+    if (entry.referenceContext) {
+      bodyHtml += '<div class="term-modal-ref"><strong>報告判讀脈絡：</strong>' + esc(entry.referenceContext) + '</div>';
+    }
+    if (entry.aliases && entry.aliases.length > 0) {
+      bodyHtml += '<div class="term-modal-aliases">常見對應詞：' + esc(entry.aliases.join("、")) + '</div>';
+    }
+    bodyEl.innerHTML = bodyHtml;
+
+    state.activeModalTerm = {
+      anchorId: anchorId,
+      fromTab: state.activeTab,
+      scrollY: window.scrollY || window.pageYOffset || 0,
+      triggerEl: clickedEl || null
+    };
+
+    backdrop.hidden = false;
+    document.body.classList.add("modal-open");
+    try {
+      if (window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ hdAction: "termModal", anchorId: anchorId }, "");
+      }
+    } catch (e) { /* noop */ }
+
+    if (dismissBtn && typeof dismissBtn.focus === "function") {
+      setTimeout(function () { dismissBtn.focus(); }, 20);
+    }
+  }
+
+  function closeTermModal(opts) {
+    var options = opts || {};
+    var prev = state.activeModalTerm;
+    state.activeModalTerm = null;
+
+    var backdrop = byId("term-modal-backdrop");
+    var bodyEl = byId("term-modal-body");
+    if (backdrop) backdrop.hidden = true;
+    if (bodyEl) bodyEl.innerHTML = "";
+    document.body.classList.remove("modal-open");
+
+    if (!options.fromPopstate && !options.keepHistory) {
+      try {
+        if (window.history && window.history.state && window.history.state.hdAction === "termModal") {
+          window.history.back();
+        }
+      } catch (e) { /* noop */ }
+    }
+
+    if (!options.skipFocus && prev && prev.triggerEl && typeof prev.triggerEl.focus === "function") {
+      try { prev.triggerEl.focus(); } catch (e) { /* noop */ }
+    }
+  }
+
+  function returnFromGlossary(fromPopstate) {
+    var ret = state.glossaryReturn;
+    state.glossaryReturn = null;
+    state.glossaryReturnDismissed = false;
+    updateGlossaryFloatingReturn();
+
+    if (!fromPopstate) {
+      try {
+        if (window.history && window.history.state && window.history.state.hdAction === "glossaryJump") {
+          window.history.replaceState(null, "");
+        }
+      } catch (e) { /* noop */ }
+    }
+
+    if (ret && ret.tab) {
+      switchTab(ret.tab);
+      setTimeout(function () {
+        window.scrollTo({ top: ret.scrollY || 0, behavior: "auto" });
+      }, 50);
+    }
+  }
+
+  function jumpToGlossaryTerm(anchorId, clickedEl, opts) {
+    var options = opts || {};
+    var idx = state.glossaryIndex || buildGlossaryIndex();
+    var entry = idx.byAnchor[anchorId];
+    var scrollBack = options.scrollY !== undefined ? options.scrollY : (window.scrollY || window.pageYOffset || 0);
+    var fromTab = options.fromTab !== undefined ? options.fromTab : state.activeTab;
 
     if (state.printExpanded) {
       var targetPrint = byId(anchorId);
@@ -2878,12 +3008,21 @@
         scrollY: scrollBack,
         termLabel: entry ? entry.term : (clickedEl ? clickedEl.textContent : "")
       };
+      state.glossaryReturnDismissed = false;
+      try {
+        if (window.history && typeof window.history.replaceState === "function" && window.history.state && window.history.state.hdAction === "termModal") {
+          window.history.replaceState({ hdAction: "glossaryJump", tab: fromTab, scrollY: scrollBack }, "");
+        } else if (window.history && typeof window.history.pushState === "function") {
+          window.history.pushState({ hdAction: "glossaryJump", tab: fromTab, scrollY: scrollBack }, "");
+        }
+      } catch (e) { /* noop */ }
     }
 
     state.glossaryFilters.category = "all";
     state.glossaryFilters.keyword = "";
     renderGlossaryTab();
     switchTab("glossary");
+    updateGlossaryFloatingReturn();
 
     setTimeout(function () {
       var target = byId(anchorId);
@@ -2947,14 +3086,7 @@
     var btnRet = byId("btn-glossary-return");
     if (btnRet) {
       btnRet.addEventListener("click", function () {
-        var ret = state.glossaryReturn;
-        state.glossaryReturn = null;
-        if (ret && ret.tab) {
-          switchTab(ret.tab);
-          setTimeout(function () {
-            window.scrollTo({ top: ret.scrollY || 0, behavior: "auto" });
-          }, 50);
-        }
+        returnFromGlossary(false);
       });
     }
 
@@ -3069,6 +3201,7 @@
       ensureGarminChartsReady();
       setTimeout(resizeAllCharts, 80);
     }
+    updateGlossaryFloatingReturn();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -3118,6 +3251,7 @@
         setTimeout(resizeAllCharts, 120);
       }, 60);
     }
+    updateGlossaryFloatingReturn();
   }
 
   /* --------------------------------------------------------------------------
@@ -3230,6 +3364,7 @@
   }
 
   function lockDashboard() {
+    closeTermModal({ keepHistory: true, skipFocus: true });
     try {
       window.sessionStorage.removeItem(SESSION_UNLOCK_KEY);
     } catch (e) { /* noop */ }
@@ -3244,7 +3379,9 @@
     state.garminRenderedFor = null;
     state.lastChartMobileMode = null;
     state.glossaryReturn = null;
+    state.glossaryReturnDismissed = false;
     state.activeTab = "overview";
+    updateGlossaryFloatingReturn();
     clearDashboardDom();
     var pWrap = byId("profile-switcher");
     if (pWrap) {
@@ -3477,6 +3614,64 @@
       setTimeout(resizeAllCharts, 120);
     });
 
+    /* Term modal & floating return bar events */
+    var modalBackdrop = byId("term-modal-backdrop");
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener("click", function (ev) {
+        if (ev.target === modalBackdrop) {
+          closeTermModal();
+        }
+      });
+    }
+    var btnModalClose = byId("btn-term-modal-close");
+    if (btnModalClose) {
+      btnModalClose.addEventListener("click", function () { closeTermModal(); });
+    }
+    var btnModalDismiss = byId("btn-term-modal-dismiss");
+    if (btnModalDismiss) {
+      btnModalDismiss.addEventListener("click", function () { closeTermModal(); });
+    }
+    var btnModalGoto = byId("btn-term-modal-goto");
+    if (btnModalGoto) {
+      btnModalGoto.addEventListener("click", function () {
+        var prev = state.activeModalTerm;
+        if (!prev) {
+          closeTermModal();
+          return;
+        }
+        closeTermModal({ keepHistory: true, skipFocus: true });
+        jumpToGlossaryTerm(prev.anchorId, null, { fromTab: prev.fromTab, scrollY: prev.scrollY });
+      });
+    }
+    var btnFloatingBack = byId("btn-glossary-floating-back");
+    if (btnFloatingBack) {
+      btnFloatingBack.addEventListener("click", function () { returnFromGlossary(false); });
+    }
+    var btnFloatingDismiss = byId("btn-glossary-floating-dismiss");
+    if (btnFloatingDismiss) {
+      btnFloatingDismiss.addEventListener("click", function () {
+        state.glossaryReturnDismissed = true;
+        updateGlossaryFloatingReturn();
+      });
+    }
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && state.activeModalTerm) {
+        ev.preventDefault();
+        closeTermModal();
+      }
+    });
+
+    window.addEventListener("popstate", function () {
+      if (state.activeModalTerm) {
+        closeTermModal({ fromPopstate: true });
+        return;
+      }
+      if (state.activeTab === "glossary" && state.glossaryReturn) {
+        returnFromGlossary(true);
+      }
+    });
+
     document.addEventListener("click", function (ev) {
       var target = ev.target;
       while (target && target !== document) {
@@ -3484,7 +3679,7 @@
           var anchorId = target.getAttribute("data-term-id");
           if (anchorId) {
             ev.preventDefault();
-            jumpToGlossaryTerm(anchorId, target);
+            openTermModal(anchorId, target);
           }
           return;
         }

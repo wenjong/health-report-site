@@ -174,6 +174,31 @@
     </div>
   </footer>
 
+  <!-- Glossary Quick-View Modal / Mobile Bottom Sheet -->
+  <div id="term-modal-backdrop" class="term-modal-backdrop no-print" hidden>
+    <div id="term-modal" class="term-modal" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+      <div class="term-modal-handle" aria-hidden="true"></div>
+      <div class="term-modal-header">
+        <div class="term-modal-title-wrap">
+          <h2 id="term-modal-title" class="term-modal-title"></h2>
+          <span id="term-modal-category" class="badge badge-info"></span>
+        </div>
+        <button type="button" id="btn-term-modal-close" class="term-modal-close" aria-label="關閉解釋視窗">✕</button>
+      </div>
+      <div id="term-modal-body" class="term-modal-body"></div>
+      <div class="term-modal-footer">
+        <button type="button" id="btn-term-modal-goto" class="btn btn-secondary">前往名詞表完整檢視 →</button>
+        <button type="button" id="btn-term-modal-dismiss" class="btn btn-primary">關閉並繼續閱讀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Return Bar on Glossary Tab -->
+  <div id="glossary-floating-return" class="glossary-floating-return no-print" hidden>
+    <button type="button" id="btn-glossary-floating-back" class="btn btn-primary glossary-floating-back-btn">← 返回原檢視位置</button>
+    <button type="button" id="btn-glossary-floating-dismiss" class="glossary-floating-dismiss-btn" aria-label="隱藏返回按鈕">✕</button>
+  </div>
+
   <script src="./assets/vendor/echarts.min.js"></script>
   <script src="./data/dashboard_data.enc.js"></script>
   <script src="./assets/app.js"></script>
